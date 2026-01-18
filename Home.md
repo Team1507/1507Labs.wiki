@@ -1,4 +1,4 @@
-# **Welcome to the 1507 Robotics Toolkit Wiki**
+# **Welcome to the 1507 Robotics Laboratory**
 A centralized knowledge base for advanced robotics utilities, algorithms, and development tools created to support long‑term team growth, student learning, and high‑performance robot design.
 
 This repository contains a collection of engineering‑grade systems — including path planning, regression modeling, autonomous navigation, and automated PID tuning — all designed to be reusable, extensible, and easy for future students and mentors to explore.
