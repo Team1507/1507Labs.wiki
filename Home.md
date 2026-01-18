@@ -1,14 +1,16 @@
 # **Welcome to the 1507 Robotics Laboratory**
-A centralized knowledge base for advanced robotics utilities, algorithms, and development tools created to support long‑term team growth, student learning, and high‑performance robot design.
+A research‑driven workspace for exploring advanced robotics concepts, experimental algorithms, and next‑generation development tools.  
+This wiki documents the ongoing work happening inside **1507Labs** — a place where ideas are tested, refined, and prepared for future integration into competition‑ready systems.
 
-This repository contains a collection of engineering‑grade systems — including path planning, regression modeling, autonomous navigation, and automated PID tuning — all designed to be reusable, extensible, and easy for future students and mentors to explore.
+The Laboratory hosts a collection of engineering‑grade prototypes and utilities, including **path planning**, **regression modeling**, **autonomous navigation**, and **automated PID tuning**.  
+Everything here is designed to be **iterative**, **extensible**, and accessible for students and mentors who want to push the boundaries of what our robots can do.
 
-Use this Wiki as your guide to understanding, integrating, and extending each module.
+Use this wiki to explore active experiments, understand the engineering behind each module, and contribute to the evolution of our robotics ecosystem.
 
 ---
 
 # **📘 Overview**
-This repository includes several major components:
+1507Labs includes a few major research areas:
 
 - **Shooter PID Tuner** — Automated telemetry‑driven PID tuning with full report generation  
 - **RRT Path Generator** — Rapidly‑Exploring Random Tree path planning for autonomous navigation  
@@ -16,7 +18,7 @@ This repository includes several major components:
 - **Regression Model Tools** — Utilities for generating, training, and applying regression‑based control models  
 - **General Robotics Utilities** — Math helpers, logging tools, simulation aids, and more  
 
-Each component has its own documentation page with setup instructions, usage examples, and engineering notes.
+Each module includes documentation, engineering notes, and ongoing development insights.
 
 ---
 
@@ -25,103 +27,104 @@ Each component has its own documentation page with setup instructions, usage exa
 ## **Shooter PID Tuner**
 Automated, multi‑phase PID tuning for shooter subsystems.
 
-- What the PID Tuner Does  
-- Quick Start Guide  
-- Full Technical Report  
-- How to Interpret the Tuning Report  
-- Integration Guide for ShooterSubsystem  
-- Troubleshooting & Best Practices  
+- **What the PID Tuner Does**  
+- **Quick Start Guide**  
+- **Full Technical Report**  
+- **How to Interpret the Tuning Report**  
+- **Integration Guide for ShooterSubsystem**  
+- **Troubleshooting & Best Practices**  
 
 ---
 
 ## **RRT Path Generator**
 A flexible implementation of Rapidly‑Exploring Random Trees for autonomous path planning.
 
-- Introduction to RRT  
-- How to Generate Paths  
-- Path Visualization  
-- Integrating RRT into Autonomous Commands  
-- Advanced Options & Customization  
+- **Introduction to RRT**  
+- **How to Generate Paths**  
+- **Path Visualization**  
+- **Integrating RRT into Autonomous Commands**  
+- **Advanced Options & Customization**  
 
 ---
 
 ## **QuestNav**
 A navigation and decision‑making system for autonomous routines.
 
-- What Is QuestNav  
-- Architecture Overview  
-- Creating Navigation Nodes  
-- Integrating with RobotContainer  
-- Example Autonomous Routines  
+- **What Is QuestNav**  
+- **Architecture Overview**  
+- **Creating Navigation Nodes**  
+- **Integrating with RobotContainer**  
+- **Example Autonomous Routines**  
 
 ---
 
 ## **PhotonVision**
 AprilTag‑based vision processing and field‑relative localization.
 
-- Overview — PhotonVision  
-- Quick Start Guide  
-- Pose Estimation & Field Localization  
-- Integrating with VisionSystem  
-- Debugging & Tuning  
+- **Overview — PhotonVision**  
+- **Quick Start Guide**  
+- **Pose Estimation & Field Localization**  
+- **Integrating with VisionSystem**  
+- **Debugging & Tuning**  
 
 ---
 
 ## **Regression Model Tools**
 Tools for building and applying regression‑based control models.
 
-- Data Collection Workflow  
-- Training a Regression Model  
-- Using Regression Models in Robot Code  
-- Example Use Cases  
-- Tips for Improving Accuracy  
+- **Data Collection Workflow**  
+- **Training a Regression Model**  
+- **Using Regression Models in Robot Code**  
+- **Example Use Cases**  
+- **Tips for Improving Accuracy**  
 
 ---
 
 ## **General Utilities**
 Shared tools and helper classes used across the repository.
 
-- Math Utilities  
-- Logging Tools  
-- Simulation Helpers  
-- File I/O Utilities  
-- Mentor Notes & Design Philosophy  
+- **Math Utilities**  
+- **Logging Tools**  
+- **Simulation Helpers**  
+- **File I/O Utilities**  
+- **Mentor Notes & Design Philosophy**  
 
 ---
 
 # **🧭 How to Use This Repository**
-This repository is designed for:
+1507Labs is designed for:
 
-- **Mentors** building reusable tools for future seasons  
-- **Students** learning advanced robotics concepts  
-- **Programmers** integrating high‑level algorithms into robot code  
-- **Teams** seeking long‑term maintainability and documentation clarity  
+- **Mentors building reusable tools**  
+- **Students learning advanced robotics concepts**  
+- **Programmers exploring new architectures**  
+- **Teams seeking long‑term maintainability**  
 
-Each module is self‑contained and documented with:
+Each module includes:
 
-- Setup instructions  
-- Code examples  
-- Engineering rationale  
-- Best practices  
-- Troubleshooting guides  
+- **Setup instructions**  
+- **Code examples**  
+- **Engineering rationale**  
+- **Best practices**  
+- **Troubleshooting guides**  
 
 ---
 
 # **🛠 Contributing**
-Contributions are welcome from mentors, students, and collaborators.  
+Contributions are welcome from mentors, students, and collaborators.
+
 Before submitting changes:
 
-- Review the documentation for the relevant module  
-- Follow the repository’s coding style and structure  
-- Include comments and examples where helpful  
-- Update the Wiki if your changes affect documentation  
+- **Review the documentation for the relevant module**  
+- **Follow the repository’s coding style**  
+- **Include comments and examples**  
+- **Update the Wiki when needed**  
 
 ---
 
 # **🚀 Start Exploring**
-Use the sidebar to navigate to any module.  
+Use the sidebar to navigate through active research areas.  
 If you’re new, begin with:
 
 **➡️ Shooter PID Tuner — Quick Start Guide**
 
-It’s the most complete example of the documentation style used throughout this toolkit.
+It’s the most complete example of the documentation style used throughout the Laboratory.
