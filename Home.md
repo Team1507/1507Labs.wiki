@@ -89,6 +89,10 @@ Shared tools and helper classes used across the repository.
 - **File I/O Utilities**  
 - **Mentor Notes & Design Philosophy**  
 
+**Mechanics**
+- **Gear Ratio**  
+- **Flywheel Model**  
+
 ---
 
 # **🧭 How to Use This Repository**
