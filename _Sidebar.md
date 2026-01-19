@@ -1,5 +1,5 @@
 
-# **📚 Robotics Mentor Toolkit**
+# **📚 Robotics Toolkit**
 
 ## **🏠 [[Home|Home]]**
 
@@ -75,7 +75,12 @@
 - [[Logging Tools|Utilities-Logging]]
 - [[Simulation Helpers|Utilities-Simulation]]
 - [[File I/O Utilities|Utilities-FileIO]]
-- [[Mentor Notes & Design Philosophy|Mentor-Notes]]
+- [[Mentor Notes & Design Philosophy|Mentor-Notes]]  
+
+**Mechanics**
+- [[Mechanics Overview|Utilities-Mechanics-Overview]]
+- [[GearRatio Class|Utilities-GearRatio]]
+- [[FlywheelModel Class|Utilities-FlywheelModel]]
 
 ---
 
