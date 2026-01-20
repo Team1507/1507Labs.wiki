@@ -129,6 +129,6 @@ Before submitting changes:
 Use the sidebar to navigate through active research areas.  
 If you’re new, begin with:
 
-**➡️ Shooter PID Tuner — Quick Start Guide**
+**➡️ [[Shooter PID Tuner — Quick Start Guide|Shooter-PID-Tuner]]**
 
 It’s the most complete example of the documentation style used throughout the Laboratory.
