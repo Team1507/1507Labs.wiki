@@ -9,74 +9,182 @@
 
 # **Overview**
 The `CmdShooterPIDTuner` is a fully automated, telemetry‑driven tuning tool for FRC shooter mechanisms.  
-This guide explains how to integrate the tuner into a modern shooter architecture that uses:
+To work correctly, it relies on a **modern shooter architecture** that provides:
 
-- **GearRatio** for clean motor/output conversions  
-- **FlywheelModel** for physics‑based simulation  
-- **ShooterSubsystem** with Phoenix 6 closed‑loop control  
-- **WPILib Command‑based structure**
+- **Accurate RPM measurement**  
+- **Correct motor ↔ wheel conversion (GearRatio)**  
+- **Physics‑accurate simulation (FlywheelModel)**  
+- **Phoenix 6 closed‑loop control**  
+- **A clean, consistent ShooterSubsystem API**
 
-This page focuses on **integration**, not tuning theory.  
-If you want to understand the report, see the Report Guide.  
-If you want the deep internals, see the Technical Report.
-
----
-
-# **1. ShooterSubsystem Requirements**
-
-Your `ShooterSubsystem` must provide a consistent API so the tuner can:
-
-- Command the shooter  
-- Read telemetry  
-- Access PID + FF configuration  
-- Reset simulation state  
-
-A modern subsystem should include:
-
-### **Required control methods**
-- **setTargetRPM(double rpm)**  
-- **getTargetRPM()**  
-- **getShooterRPM()**  
-
-### **Required telemetry**
-- **getShooterVoltage()**  
-- **getStatorCurrent()**  
-- **getSupplyCurrent()**  
-- **getClosedLoopError()**  
-
-### **Required hardware access**
-- **getShooterMotor()** — used to read PID/FF values at the end of the test  
-
-### **Required simulation hooks**
-- **resetSimulationState()** — clears wheel RPM, voltage, filters, etc.  
-
-### **Required mechanical model**
-Your subsystem must be constructed with:
-
-- **GearRatio** — defines motor ↔ wheel conversion  
-- **FlywheelModel** — provides physics‑accurate acceleration and steady‑state prediction  
-
-This ensures the tuner behaves identically in simulation and on real hardware.
+This guide explains **exactly how to integrate the tuner**, what your subsystem must provide, and how to verify your integration before running the first test.
 
 ---
 
-# **2. Adding the Tuner to Your Project**
+# **1. ShooterSubsystem Requirements (Deep Dive)**
+
+The tuner interacts with your subsystem in a very specific way.  
+It:
+
+- Commands RPM setpoints  
+- Reads actual RPM  
+- Reads voltage and current  
+- Reads closed‑loop error  
+- Reads PID/FF values from the motor  
+- Resets simulation state  
+- Relies on GearRatio + FlywheelModel for simulation accuracy  
+
+Below is a detailed breakdown of each requirement and *why* it matters.
+
+---
+
+## **1.1 Required Control Methods**
+
+### **setTargetRPM(double wheelRPM)**  
+The tuner calls this **every 20ms** to command the shooter.
+
+Your implementation must:
+
+- Convert wheel RPM → motor RPS using `GearRatio`
+- Pass the motor RPS into Phoenix 6’s `VelocityVoltage` control mode
+
+If this conversion is wrong, the tuner’s entire analysis becomes invalid.
+
+---
+
+### **getTargetRPM()**  
+Used for telemetry and debugging.
+
+---
+
+### **getShooterRPM()**  
+The tuner uses this to compute:
+
+- overshoot  
+- rise time  
+- settling time  
+- oscillation  
+- spike metrics  
+- feedforward accuracy  
+
+This must return **wheel RPM**, not motor RPM.
+
+---
+
+## **1.2 Required Telemetry Methods**
+
+### **getShooterVoltage()**  
+Used to compute acceleration and feedforward behavior.
+
+### **getStatorCurrent() / getSupplyCurrent()**  
+Used for debugging and safety monitoring.
+
+### **getClosedLoopError()**  
+Displayed live during tuning.
+
+---
+
+## **1.3 Required Hardware Access**
+
+### **getShooterMotor()**  
+The tuner uses this to:
+
+- read PID values  
+- read feedforward values  
+- compute recommended kV adjustments  
+- detect catastrophic failures  
+
+This must return the actual Phoenix 6 motor object.
+
+---
+
+## **1.4 Required Simulation Hooks**
+
+### **resetSimulationState()**  
+The tuner calls this at the start of every run.
+
+Your implementation must reset:
+
+- wheel RPM  
+- motor RPS filters  
+- voltage  
+- command filters  
+- any internal simulation state  
+
+If this is missing, simulation results will be corrupted.
+
+---
+
+## **1.5 Required Mechanical Model**
+
+### **GearRatio**  
+Defines motor ↔ wheel conversion.
+
+If this is wrong:
+
+- RPM readings are wrong  
+- kV tuning is wrong  
+- spike metrics are wrong  
+- feedforward evaluation is wrong  
+
+### **FlywheelModel**  
+Provides physics‑accurate:
+
+- acceleration  
+- steady‑state RPM  
+- friction modeling  
+- inertia modeling  
+
+The tuner relies on this for:
+
+- realistic spike behavior  
+- realistic rise time  
+- realistic feedforward evaluation  
+- correct catastrophic failure detection  
+
+Without FlywheelModel, simulation tuning is meaningless.
+
+---
+
+# **2. ShooterSubsystem Structure (Recommended)**
+
+A clean ShooterSubsystem should contain:
+
+- **Hardware** (TalonFX)  
+- **Mechanics** (GearRatio, FlywheelModel)  
+- **Model‑based shooter logic** (optional)  
+- **Simulation state**  
+- **PID configuration**  
+- **Telemetry helpers**  
+
+### **Recommended folder structure**
+```
+/src/main/java/frc/robot/subsystems/ShooterSubsystem.java
+/src/main/java/frc/robot/mechanics/GearRatio.java
+/src/main/java/frc/robot/mechanics/FlywheelModel.java
+/src/main/java/frc/robot/shooter/model/ShooterModel.java
+/src/main/java/frc/robot/shooter/data/ShotRecord.java
+```
+
+---
+
+# **3. Adding the Tuner to Your Project**
 
 ## **Step 1 — Add the Command File**
-Place `CmdShooterPIDTuner.java` into:
+Place `CmdShooterPIDTuner.java` in:
 
 ```
 src/main/java/frc/robot/commands/
 ```
 
-Keep your project organized:
-
-- **commands/shooter** for shooter‑related commands  
-- **commands/tools** for utilities like the tuner  
+### **Recommended organization**
+```
+commands/tools/CmdShooterPIDTuner.java
+```
 
 ---
 
-## **Step 2 — Instantiate the Tuner in RobotContainer**
+## **Step 2 — Instantiate the Tuner**
 
 ```java
 private final CmdShooterPIDTuner shooterPidTuner =
@@ -84,171 +192,173 @@ private final CmdShooterPIDTuner shooterPidTuner =
 ```
 
 ### **Choosing maxRPM**
-- **Use your real shooter’s safe maximum**  
-- **Start lower (e.g., 3000) for early testing**  
-- **Increase once confident in mechanical safety**  
+- Use your shooter’s real maximum  
+- Start lower for early testing  
+- Increase once confident in safety  
 
 ---
 
-## **Step 3 — Bind the Tuner to a Controller Button**
+## **Step 3 — Bind to a Button**
 
-### **Modern WPILib syntax**
 ```java
 driverController.a().onTrue(shooterPidTuner);
 ```
 
-### **Legacy syntax**
-```java
-new JoystickButton(driverController, Button.kA.value)
-    .whenPressed(shooterPidTuner);
-```
-
 ### **Best practices**
-- **Bind to a hidden or two‑button combo**  
-- **Never bind to a match‑critical button**  
-- **Disable during competition**  
-
-Once triggered, the tuner **takes full control** of the shooter until the sequence completes.
+- Use a hidden button or two‑button combo  
+- Never bind to a match‑critical button  
+- Disable in competition builds  
 
 ---
 
-# **3. Running the Tuner Safely**
+# **4. Simulation Integration (Critical)**
 
-## **Safety Checklist**
-Before running:
+The tuner is designed to work **identically** in simulation and on real hardware.  
+To achieve this, your simulation loop must:
 
-- **Shooter pointed in a safe direction**  
-- **No people or objects near the flywheel**  
-- **No game pieces loaded**  
-- **SmartDashboard/Shuffleboard open**  
+- Convert wheel RPM ↔ motor RPS  
+- Apply PID + FF in simulation  
+- Apply voltage slew rate  
+- Apply sensor filtering  
+- Apply command filtering  
+- Update wheel RPM using FlywheelModel  
 
-The tuner will:
+### **Simulation loop checklist**
+Your `simulationPeriodic()` must:
 
-- Ramp the shooter  
+- Compute motor RPS from wheel RPM  
+- Apply sensor filtering  
+- Apply command filtering  
+- Compute desired voltage from PID + FF  
+- Apply voltage slew rate  
+- Clamp voltage to ±12V  
+- Update wheel RPM using `flywheel.stepRPM()`  
+
+If any of these steps are missing, simulation tuning will not match real behavior.
+
+---
+
+# **5. Verifying Integration Before First Run**
+
+Before running the tuner, verify:
+
+### **5.1 GearRatio is correct**
+- Spin the shooter at a known motor RPS  
+- Confirm wheel RPM matches expected value  
+
+### **5.2 FlywheelModel parameters are reasonable**
+- In simulation, command a constant voltage  
+- Confirm RPM stabilizes at a believable value  
+
+### **5.3 PID control works**
+- Command a fixed RPM  
+- Confirm shooter reaches and holds it  
+
+### **5.4 Simulation reset works**
+- Run the robot  
+- Stop it  
+- Run again  
+- Confirm RPM starts at 0  
+
+### **5.5 Telemetry is correct**
+Check SmartDashboard:
+
+- ActualRPM  
+- TargetRPM  
+- Voltage  
+- ClosedLoopError  
+
+If any of these look wrong, fix them before running the tuner.
+
+---
+
+# **6. Running the Tuner Safely**
+
+### **Safety checklist**
+- Shooter pointed safely  
+- No game pieces loaded  
+- No people near the robot  
+- Dashboard open  
+- Battery charged  
+
+### **What the tuner will do**
+- Ramp up  
+- Ramp down  
 - Spike to max RPM  
-- Perform aggressive recovery cycles  
+- Perform recovery spikes  
+- Log all telemetry  
+- Generate a report  
 
 Treat it like a live‑fire test.
 
 ---
 
-## **Telemetry Channels to Monitor**
-The tuner publishes:
+# **7. Retrieving and Using the Results**
 
-- **PIDTuner/ActualRPM**  
-- **PIDTuner/TargetRPM**  
-- **PIDTuner/Voltage**  
-- **PIDTuner/StatorCurrent**  
-- **PIDTuner/SupplyCurrent**  
-- **PIDTuner/ClosedLoopError**  
-- **PIDTuner Phase**  
+### **Report location**
+- **Real robot:** `/home/lvuser/...`  
+- **Simulation:** project root  
 
-These help confirm the test is progressing normally.
+### **What to read**
+- Graph (AdvantageScope/Elastic)  
+- Per‑phase metrics  
+- Spike metrics  
+- Feedforward evaluation  
+- Final summary  
 
----
-
-# **4. Retrieving and Using the Results**
-
-## **Where the Report Is Saved**
-### **Real robot**
-```
-/home/lvuser/shooter_pid_report_YYYY-MM-DD_HH-mm-ss.txt
-```
-
-### **Simulation**
-```
-shooter_pid_report_YYYY-MM-DD_HH-mm-ss.txt
-```
-
----
-
-## **How to Use the Report**
-The report contains:
-
-- **Per‑phase metrics**  
-- **Per‑phase PID recommendations**  
-- **Feedforward evaluation**  
-- **Spike metrics**  
-- **Aggregated summary**  
-- **Final recommendation**  
-
-### **IMPORTANT**  
-The final summary is **not** the only thing you should read.
-
-You must evaluate:
-
-- **The graph (AdvantageScope/Elastic)**  
-- **Per‑phase behavior**  
-- **Spike metrics**  
-- **Slow‑down vs. slow‑up differences**  
-- **Steady‑state fraction**  
+### **What NOT to do**
+- Do not blindly apply the final summary  
+- Do not ignore the graph  
+- Do not ignore slow‑down vs. slow‑up differences  
 
 The tuner gives you the data — **you** make the engineering decision.
 
 ---
 
-# **5. Updating Your Shooter’s PID + Feedforward**
+# **8. Updating PID + Feedforward**
 
-## **Step 1 — Apply the Final Recommendation**
-Typical adjustments:
+### **Typical adjustments**
+- Overshoot → reduce Kp  
+- Slow rise time → increase Kp  
+- Oscillation → increase Kd  
+- Correction spike → reduce Kp or add Kd  
+- Low steady‑state fraction → increase kV  
+- High steady‑state fraction → decrease kV  
 
-- **Reduce Kp** for overshoot  
-- **Increase Kp** for slow rise time  
-- **Increase Kd** for oscillation or correction spikes  
-- **Adjust kV** if steady‑state fraction is too low or too high  
-
----
-
-## **Step 2 — Re‑run the Tuner**
-The tuner is designed for **iterative refinement**:
-
-**Run → Adjust → Run again**
-
+### **Iterate**
+Run → Adjust → Run again  
 Stop when:
 
-- **Overshoot is minimal**  
-- **Rise time is acceptable**  
-- **Settling time is short**  
-- **Correction spikes are small**  
-- **Steady‑state fraction is near 1.0**  
+- Overshoot minimal  
+- Rise time acceptable  
+- Settling time short  
+- Correction spikes small  
+- Steady‑state fraction near 1.0  
 
 ---
 
-# **6. Best Practices for Integration**
+# **9. Best Practices**
 
-## **Use a Dedicated PID Slot**
-- **Slot0 for tuning**  
-- **Slot1 for competition**  
+### **Use a dedicated PID slot**
+- Slot0 for tuning  
+- Slot1 for competition  
 
-Prevents accidental overwrites.
+### **Commit reports to version control**
+Track shooter behavior over time.
 
----
-
-## **Commit Reports to Version Control**
-- **Track shooter behavior over time**  
-- **Compare tuning across seasons**  
-- **Diagnose mechanical degradation**  
+### **Document final values**
+Include date + tuner version.
 
 ---
 
-## **Document Final Values**
-```java
-// Tuned on 2026-01-19 using CmdShooterPIDTuner
-// Final values: Kp=0.013, Ki=0.0, Kd=0.0, kV=0.135
-```
+# **10. Summary**
+A correct integration gives you:
 
-- **Improves maintainability**  
-- **Helps future programmers**  
+- Automated, repeatable PID tuning  
+- Physics‑accurate simulation  
+- Objective telemetry  
+- Spike‑aware transient analysis  
+- Feedforward evaluation  
+- A complete report for documentation  
 
----
-
-# **7. Summary**
-Integrating the Shooter PID Tuner gives your team:
-
-- **Automated, repeatable PID testing**  
-- **Physics‑accurate simulation via FlywheelModel**  
-- **Objective telemetry and spike metrics**  
-- **Clear PID + FF recommendations**  
-- **A complete report for documentation and debugging**  
-
-This workflow dramatically reduces tuning time and produces a shooter that is **stable, predictable, and competition‑ready**.
+This produces a shooter that is **stable, predictable, and competition‑ready**.
