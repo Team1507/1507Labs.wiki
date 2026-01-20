@@ -1,159 +1,75 @@
-# **Shooter PID Tuner — Quick Start Guide (Updated for GearRatio + FlywheelModel)**  
-### *Implementing the CmdShooterPIDTuner with Physics‑Accurate Simulation*
+# **Shooter PID Tuner — Quick Start Guide**  
+### *Run the CmdShooterPIDTuner in 2 Minutes*
 
 **Navigation:**  
 ➡️ [[Overview – Shooter PID Tuner|Shooter-PID-Tuner]]  
+➡️ [[Integration Guide|Shooter-PID-Tuner-Integration]]  
 ➡️ [[Full Technical Report|Shooter-PID-Tuner-Technical-Report]]
 
 ---
 
 # **Overview**
-The `CmdShooterPIDTuner` is an automated, telemetry‑driven PID tuning command designed for modern FRC shooter subsystems.  
-This updated guide reflects the **new required architecture**, including:
+The `CmdShooterPIDTuner` automatically runs your shooter through a structured sequence of ramp‑ups, ramp‑downs, and spike tests, then generates a detailed report with PID + Feedforward recommendations.
 
-- **GearRatio** (motor ↔ wheel conversion)  
-- **FlywheelModel** (physics‑based simulation)  
-- **ShooterSubsystem** updates  
-- **Accurate simulation of voltage, inertia, friction, and gearbox behavior**
-
-This guide walks you through integrating the tuner, running it, and interpreting the generated report.
+This Quick Start Guide shows you **how to add the tuner, run it, and retrieve the report**.  
+For subsystem requirements (GearRatio, FlywheelModel, simulation behavior), see the **Integration Guide**.
 
 ---
 
-# **1. Prerequisites**
+# **1. Add the Tuner Command**
 
-## **Required Subsystem Architecture**
-Your `ShooterSubsystem` must now include:
-
-- A **TalonFX** (or similar) motor controller  
-- A **GearRatio** object describing the gearbox  
-- A **FlywheelModel** describing inertia, Kv, Kt, friction, etc.  
-- A **ShooterModel** (optional, for model‑driven RPM control)  
-- A **PoseSupplier** (optional, for model‑driven RPM control)
-
-### **Minimum Required Methods**
-Your subsystem must expose:
-
-- `setTargetRPM(double wheelRPM)`  
-- `getTargetRPM()`  
-- `getShooterRPM()`  
-- `getShooterVoltage()`  
-- `getStatorCurrent()`  
-- `getSupplyCurrent()`  
-- `getClosedLoopError()`  
-- `getShooterMotor()`  
-- `resetSimulationState()` *(required for simulation)*
-
-### **Simulation Requirements**
-If running in simulation:
-
-- `FlywheelModel` **must** be provided  
-- `GearRatio` **must** be correct  
-- The subsystem must update simulated wheel RPM using the model  
-- Voltage slew rate, sensor filtering, and command filtering must be implemented (as in your subsystem)
-
----
-
-# **2. Creating the Required Mechanics Objects**
-
-## **2.1 GearRatio**
-```java
-public static final GearRatio GEARBOX = GearRatio.gearBox(2, 1);
-```
-
-## **2.2 FlywheelModel**
-```java
-public static final FlywheelModel FLYWHEEL = new FlywheelModel(
-    /* inertia */ 0.00032,
-    /* motorKv */ 533, 
-    /* motorKt */ 0.018,
-    /* resistance */ 0.09,
-    /* frictionTorque */ 0.01,
-    GEARBOX
-);
-```
-
-These values must match your real shooter.
-
----
-
-# **3. ShooterSubsystem Integration**
-
-Your subsystem must:
-
-- Convert wheel RPM ↔ motor RPS using `GearRatio`
-- Apply PID + FF using Phoenix 6
-- Simulate wheel RPM using `FlywheelModel` when in simulation
-- Provide telemetry to the tuner
-
-### **Example Constructor**
-```java
-public ShooterSubsystem() {
-    this.shooterMotor = new TalonFX(1);
-    this.ratio = ShooterConstants.GEARBOX;
-    this.flywheel = ShooterConstants.FLYWHEEL;
-    this.model = new ShooterModel();
-    this.poseSupplier = new RobotPoseSupplier();
-    this.targetPose = new Pose2d();
-
-    configurePID();
-}
-```
-
-### **Simulation Loop**
-Your subsystem must update simulated wheel RPM:
-
-```java
-simWheelRPM = flywheel.stepRPM(simWheelRPM, simVoltage, dt);
-```
-
-This is essential for the tuner to behave realistically in simulation.
-
----
-
-# **4. Adding the Tuner to Your Project**
-
-## **Step 1 — Add the Command**
-Place `CmdShooterPIDTuner.java` in:
+Place the command file in:
 
 ```
 src/main/java/frc/robot/commands/
 ```
 
-## **Step 2 — Instantiate the Tuner**
-In `RobotContainer`:
+Make sure the package declaration matches your project.
+
+---
+
+# **2. Instantiate the Tuner**
+
+In `RobotContainer.java`:
 
 ```java
 private final CmdShooterPIDTuner shooterTuner =
     new CmdShooterPIDTuner(shooterSubsystem, /* maxRPM */ 5000);
 ```
 
-## **Step 3 — Bind to a Button**
+Choose a safe `maxRPM` for your shooter.
+
+---
+
+# **3. Bind the Tuner to a Button**
+
+Modern WPILib syntax:
+
 ```java
 driverController.a().onTrue(shooterTuner);
 ```
 
-When pressed, the tuner takes full control of the shooter until the sequence completes.
+Once pressed, the tuner **takes full control** of the shooter until the sequence completes.
 
 ---
 
-# **5. Running the Tuning Sequence**
+# **4. Run the Tuning Sequence**
 
 ## **Before Running**
-- Ensure shooter is safe to spin at full speed  
-- Open AdvantageScope or Elastic Dashboard  
+- Ensure the shooter is pointed safely  
 - Clear the area  
+- Open AdvantageScope or Elastic Dashboard  
 
 ## **During the Test**
-The tuner will automatically:
+The tuner automatically:
 
-1. Ramp up in 5 steps  
-2. Ramp down in 5 steps  
-3. Perform a max‑RPM spike  
-4. Perform recovery spikes  
-5. Generate a full report  
+1. Ramps up in 5 steps  
+2. Ramps down in 5 steps  
+3. Performs a max‑RPM spike  
+4. Runs recovery spikes  
+5. Generates a full report  
 
-No manual input is required.
+No manual input required.
 
 ## **Live Telemetry**
 The tuner publishes:
@@ -166,47 +82,49 @@ The tuner publishes:
 - `PIDTuner/ClosedLoopError`  
 - `PIDTuner Phase`  
 
+Use these to confirm the test is progressing normally.
+
 ---
 
-# **6. Retrieving the Report**
+# **5. Retrieve the Report**
 
-## **Real Robot**
+## **On a real robot**
 ```
 /home/lvuser/shooter_pid_report_YYYY-MM-DD_HH-mm-ss.txt
 ```
 
-## **Simulation**
+## **In simulation**
 ```
 shooter_pid_report_YYYY-MM-DD_HH-mm-ss.txt
 ```
 
 The report includes:
 
-- Per‑phase overshoot, rise time, settling time  
-- Initial spike + correction spike  
+- Per‑phase metrics  
+- Spike analysis  
 - Feedforward evaluation  
 - PID recommendations  
 - Final summary  
 
 ---
 
-# **7. Applying the Results**
+# **6. Apply the Results**
 
 ## **Step 1 — Read the Final Summary**
-The tuner outputs:
+Example:
 
 ```
 Overall PID Recommendation:
   Increase Kp by ~10%
 ```
 
-## **Step 2 — Update Gains**
-Modify your Phoenix 6 Slot0 gains accordingly.
+## **Step 2 — Update Your Gains**
+Modify your Phoenix 6 Slot0 values accordingly.
 
 ## **Step 3 — Re‑run the Tuner**
 Repeat until:
 
-- Overshoot is minimal  
+- Overshoot is low  
 - Rise time is acceptable  
 - Settling time is short  
 - Correction spikes are small  
@@ -214,35 +132,27 @@ Repeat until:
 
 ---
 
-# **8. Troubleshooting**
+# **7. Important Note: Read the Graph Too**
+The final summary is helpful, but **not the whole story**.
 
-### **Shooter does not reach setpoint**
-- kV too low  
-- GearRatio incorrect  
-- FlywheelModel parameters inaccurate  
+Always review:
 
-### **Overshoot is large**
-- Kp too high  
-- kV too high  
-- FrictionTorque too low in simulation  
+- The RPM graph (AdvantageScope / Elastic)  
+- Per‑phase behavior  
+- Spike metrics  
+- Feedforward steady‑state fraction  
 
-### **Rise time is slow**
-- Kp too low  
-- kV too low  
-
-### **Correction spike is large**
-- Kp too high  
-- Add Kd  
+The best tuning decisions come from combining **graph + per‑phase data + summary**.
 
 ---
 
-# **9. Summary**
-This updated Quick Start Guide reflects the modern architecture of the Shooter PID Tuner:
+# **8. Summary**
+You now know how to:
 
-- **GearRatio required**  
-- **FlywheelModel required**  
-- **Accurate simulation required**  
-- **Updated ShooterSubsystem API**  
-- **Improved spike detection and feedforward evaluation**  
+- Add the tuner  
+- Bind it to a button  
+- Run the full test sequence  
+- Retrieve the report  
+- Apply the recommendations  
 
-The tuner now provides a far more realistic, physics‑driven tuning workflow that produces reliable, competition‑ready PID and feedforward values.
+For subsystem requirements, simulation details, and FlywheelModel integration, see the **Integration Guide**.
