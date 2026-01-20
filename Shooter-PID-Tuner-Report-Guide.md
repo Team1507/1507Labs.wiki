@@ -1,209 +1,267 @@
+# **How to Interpret the Shooter PID Tuner Report**
+### *Understanding Metrics, Transients, and How to Make the Right Tuning Decisions*
+
 **Navigation:**  
 ⬅️ [[Quick Start Guide|Shooter-PID-Tuner-Quick-Start]]  
 ➡️ [[Full Technical Report|Shooter-PID-Tuner-Technical-Report]]  
 
-# **How to Interpret the Shooter PID Tuner Report**
-### *Understanding Metrics, Recommendations, and System Behavior*
-
 ---
 
 # **Overview**
-After the Shooter PID Tuner completes its automated test sequence, it generates a timestamped text report. This report contains detailed telemetry analysis, per‑phase metrics, and a final PID recommendation.
+When the Shooter PID Tuner finishes its automated test sequence, it generates a timestamped text report containing:
 
-This page explains **how to read the report**, what each metric means, and how to use the results to improve shooter performance.
+- detailed telemetry analysis  
+- per‑phase metrics  
+- spike‑based transient detection  
+- feedforward evaluation  
+- a final PID + FF recommendation  
+
+However, **the report is only one part of the tuning process**.
+
+To make the best tuning decisions, you should always consider **three sources of truth together**:
+
+1. **The graph** (AdvantageScope or Elastic)  
+2. **The per‑phase report data**  
+3. **The final summary recommendation**
+
+The final summary is important — but it intentionally simplifies the system’s behavior.  
+Sometimes the *most important clues* appear in:
+
+- the shape of the RPM curve  
+- the spike metrics  
+- the behavior of specific phases  
+- the consistency (or inconsistency) across phases  
+
+This page explains how to interpret all of these pieces together.
 
 ---
 
 # **1. Report Structure**
-A typical report contains the following sections:
+A typical report contains:
 
 1. **Header Information**  
 2. **Per‑Phase Analysis**  
 3. **Per‑Phase PID Recommendations**  
-4. **Aggregated Metrics**  
-5. **Overall PID Recommendation**  
-6. **PID Values Used During Test**  
-7. **Timestamp and Duration**
+4. **Feedforward Evaluation**  
+5. **Aggregated Metrics**  
+6. **Overall PID Recommendation**  
+7. **Overall Feedforward Recommendation**  
+8. **PID/FF Values Used**  
+9. **Timestamp and Duration**
 
-Each section provides insight into how your shooter behaved during the tuning sequence.
+Each section contributes a different part of the full picture.
 
 ---
 
-# **2. Header Information**
-The report begins with:
+# **2. Why the Graph Matters**
+The graph (AdvantageScope or Elastic) shows **the real shape of the control loop’s behavior**, including:
 
-- Test timestamp  
-- Max RPM used  
-- Shooter subsystem name (if included)  
-- Version or build information (optional)
+- how aggressively the shooter accelerates  
+- whether it overshoots and snaps back  
+- whether it oscillates subtly  
+- whether the feedforward is too high or too low  
+- whether the PID loop is correcting smoothly or sharply  
 
-This helps you track when the test was run and under what conditions.
+Some behaviors are **visible in the graph but subtle in the numbers**, such as:
+
+- a tiny overshoot followed by a sharp correction  
+- a slow, lazy rise that technically enters the tolerance band  
+- a feedforward value that is “close” but consistently under‑targets  
+- a correction spike that happens too quickly to see in raw RPM values  
+
+The tuner now computes **initial spike** and **correction spike** metrics to quantify these, but the graph still provides the most intuitive understanding.
+
+**Always read the graph first, then the report.**
 
 ---
 
 # **3. Per‑Phase Analysis**
-Each tuning phase (ramp‑up, ramp‑down, spike tests, recovery cycles) includes:
+Each phase includes:
 
-- **Phase name**  
-- **Number of samples collected**  
-- **Overshoot**  
+- **Overshoot / undershoot**  
 - **Rise time**  
 - **Settling time**  
 - **Oscillation duration**  
-- **Notes or warnings** (if applicable)
+- **Initial spike metric**  
+- **Correction spike metric**  
+- **Feedforward evaluation (when applicable)**  
+- **PID recommendation for that phase**
 
-### **How to read these metrics:**
+### **How to interpret these metrics**
 
 #### **Overshoot**
-How far the shooter exceeded the target RPM.
+How far the shooter exceeded the target.
 
-- High overshoot → Kp too high  
+- High overshoot → Kp too high or kV too high  
 - Low/no overshoot → good proportional control  
 
 #### **Rise Time**
-How long it took to reach the target RPM.
+How quickly the shooter reaches the target.
 
-- Slow rise time → Kp too low  
-- Fast rise time → good responsiveness  
+- Slow → Kp too low  
+- Fast → good responsiveness  
 
 #### **Settling Time**
-How long it took to stabilize within ±50 RPM of the target.
+How long it takes to stabilize.
 
-- Long settling time → insufficient damping (Kd too low)  
-- Short settling time → stable control  
+- Long → insufficient damping (Kd too low)  
+- Short → stable  
 
 #### **Oscillation Duration**
-How long the shooter oscillated around the target RPM.
+How long the shooter crosses the target back and forth.
 
-- Long oscillation → Kd too low or Kp too high  
-- No oscillation → well‑damped system  
+- Long → Kd too low or Kp too high  
+- None → well‑damped  
 
-Each phase stresses the shooter differently, so you may see different behaviors at different RPM ranges.
+#### **Initial Spike Metric**
+Measures aggressive acceleration in the first 200 ms.
+
+- Very high → Kp too high or kV too high  
+- Moderate → normal shooter acceleration  
+
+#### **Correction Spike Metric**
+Measures sharp corrective actions near the target.
+
+- High → Kp too high or missing Kd  
+- Low → smooth convergence  
+
+**Important:**  
+Slow‑down phases naturally produce negative slopes, so correction spikes in those phases are **ignored**.
 
 ---
 
-# **4. Per‑Phase PID Recommendations**
-After analyzing each phase, the tuner generates a recommendation such as:
+# **4. Why Per‑Phase Recommendations Matter**
+Each phase stresses the shooter differently:
 
-- **“Reduce Kp”**  
-- **“Increase Kp”**  
-- **“Increase Kd”**  
-- **“No change”**
+- low‑RPM behavior  
+- high‑RPM behavior  
+- spike behavior  
+- recovery behavior  
 
-These recommendations are based on rule‑based logic tied to the metrics above.
+If multiple phases agree, that’s a strong signal.  
+If phases disagree, that’s also meaningful — it may indicate:
 
-### **How to use them**
-Look for patterns:
+- nonlinear shooter behavior  
+- feedforward mismatch  
+- mechanical drag at certain speeds  
+- insufficient damping at high RPM  
 
-- If multiple phases say **“Reduce Kp”**, overshoot is your main issue.  
-- If several phases say **“Increase Kd”**, oscillation is the problem.  
-- If early phases say **“Increase Kp”** but later phases say **“Reduce Kp”**, your shooter may behave differently at low vs. high RPM.
-
-This is why the tuner runs multiple phases — to expose behavior across the full operating range.
+Patterns matter more than individual lines.
 
 ---
 
 # **5. Aggregated Metrics**
-This section summarizes the entire test:
+The tuner computes:
 
-- **Maximum overshoot across all phases**  
-- **Average rise time**  
-- **Average settling time**  
-- **Number of oscillatory phases**  
-- **Total test duration**  
+- maximum overshoot  
+- average rise time  
+- average settling time  
+- oscillation count  
+- spike metrics  
+- feedforward severity  
 
-### **How to interpret aggregated metrics**
-- High average rise time → increase Kp  
-- High average overshoot → reduce Kp or increase Kd  
-- Many oscillatory phases → increase Kd  
-- Long settling times → increase Kd or reduce Kp  
+These give a **big‑picture** view, but they intentionally smooth out details.
 
-Aggregated metrics give you a “big picture” view of shooter behavior.
+For example:
 
----
+- A single phase may show a dangerous correction spike  
+- A spike phase may reveal feedforward drift  
+- A slow‑down phase may show undershoot that the summary ignores  
 
-# **6. Overall PID Recommendation**
-This is the most important part of the report.
-
-The tuner selects the **most frequent** recommendation across all phases and outputs something like:
-
-```
-Overall PID Recommendation:
-  Reduce Kp
-```
-
-This is the recommendation you should apply first.
-
-### **Why frequency matters**
-If 5 phases say “Reduce Kp” and 1 phase says “Increase Kd,” the dominant issue is proportional gain — not damping.
-
-This prevents over‑correcting based on outlier behavior.
+This is why aggregated metrics should be read **after** reviewing per‑phase data.
 
 ---
 
-# **7. PID Values Used During the Test**
-The report includes:
+# **6. Final PID and Feedforward Recommendations**
+The tuner selects the **most frequent** recommendation across all phases.
 
-- Kp  
-- Ki  
-- Kd  
-Feedforward
-- Ks  
-- Kv  
+This is useful, but it is not the whole story.
 
-This helps you track:
+### **Why the final summary can miss important details**
+- It does not include spike metrics  
+- It does not include FF severity  
+- It does not include phase‑specific anomalies  
+- It does not include graph‑visible behavior  
+- It intentionally simplifies the system’s behavior  
 
-- What values produced the observed behavior  
-- How far you’ve adjusted from previous tests  
-- Whether your tuning is converging  
+**The final summary is a starting point — not the full diagnosis.**
 
 ---
 
-# **8. What to Do After Reading the Report**
+# **7. How to Make the Best Tuning Decision**
+To tune correctly, follow this order:
 
-### **Step 1 — Apply the Overall Recommendation**
-Adjust Kp or Kd based on the final suggestion.
+### **Step 1 — Look at the graph**
+Identify:
 
-### **Step 2 — Re‑run the Tuner**
-The tuner is designed for **iterative refinement**.
+- overshoot shape  
+- correction sharpness  
+- oscillation  
+- feedforward drift  
+- nonlinear behavior  
 
-### **Step 3 — Compare Reports**
-Look for improvements in:
+### **Step 2 — Read the per‑phase data**
+Look for:
 
-- Overshoot  
-- Rise time  
-- Settling time  
-- Oscillation  
+- consistent overshoot  
+- slow rise time  
+- long settling time  
+- high correction spikes  
+- FF under‑ or over‑performance  
 
-### **Step 4 — Stop When Stable**
-You’re done when:
+### **Step 3 — Read the aggregated metrics**
+Confirm the big‑picture trends.
 
-- Overshoot is minimal  
-- Rise time is acceptable  
-- Settling time is short  
-- Oscillation is eliminated  
+### **Step 4 — Read the final summary**
+Apply the dominant recommendation.
+
+### **Step 5 — Make an informed decision**
+Use **all three sources**:
+
+- Graph  
+- Per‑phase data  
+- Final summary  
+
+This produces the most accurate tuning outcome.
 
 ---
 
-# **9. Example Interpretation**
-If your report shows:
+# **8. Example Interpretation**
+If the graph shows:
 
-- High overshoot  
-- Short rise time  
-- Long oscillation  
-- Long settling time  
+- a small overshoot  
+- followed by a sharp downward correction  
+
+And the report shows:
+
+- overshoot = 0  
+- correction spike = high  
+- rise time = good  
+- settling time = long  
 
 Then the correct interpretation is:
 
-- Kp is too high  
+- Kp is slightly too high  
 - Kd is too low  
+- Feedforward is probably fine  
 
-The tuner will likely recommend:
+Even if the **final summary** only says:
 
-- **Reduce Kp**  
-- **Increase Kd**  
+```
+Increase Kd
+```
+
+you should still consider reducing Kp slightly because the graph and spike metrics reveal the full story.
 
 ---
 
-# **10. Summary**
-The Shooter PID Tuner report provides a complete, data‑driven view of shooter performance. By understanding overshoot, rise time, settling time, and oscillation — and applying the tuner’s recommendations — you can achieve a stable, responsive, and competition‑ready shooter.
+# **9. Summary**
+The Shooter PID Tuner provides a powerful, data‑driven tuning workflow — but the **best results come from combining all available information**:
+
+- the graph  
+- the per‑phase metrics  
+- the aggregated metrics  
+- the final summary  
+
+The final summary is important, but it cannot capture every nuance.  
+By reading the entire report and the graph together, you can make precise, confident tuning decisions and achieve a stable, competition‑ready shooter.
