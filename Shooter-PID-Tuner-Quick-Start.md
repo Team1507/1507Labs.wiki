@@ -11,8 +11,13 @@
 # **Overview**
 The `CmdShooterPIDTuner` automatically runs your shooter through a structured sequence of ramp‑ups, ramp‑downs, and spike tests, then generates a detailed report with PID + Feedforward recommendations.
 
-This Quick Start Guide shows you **how to add the tuner, run it, and retrieve the report**.  
-For subsystem requirements (GearRatio, FlywheelModel, simulation behavior), see the **Integration Guide**.
+This Quick Start Guide shows you **how to add the tuner, run it, and retrieve the report** using the simplest possible shooter subsystem:
+
+```java
+new ShooterSubsystem(new TalonFX(1));
+```
+
+For advanced subsystem setups (GearRatio, FlywheelModel, model‑driven shooting, simulation accuracy), see the **Integration Guide**.
 
 ---
 
@@ -24,7 +29,7 @@ Place the command file in:
 src/main/java/frc/robot/commands/
 ```
 
-Make sure the package declaration matches your project.
+Ensure the package declaration matches your project.
 
 ---
 
@@ -155,4 +160,4 @@ You now know how to:
 - Retrieve the report  
 - Apply the recommendations  
 
-For subsystem requirements, simulation details, and FlywheelModel integration, see the **Integration Guide**.
+For subsystem requirements, simulation details, and advanced configurations (GearRatio, FlywheelModel, ShooterModel), see the **Integration Guide**.
