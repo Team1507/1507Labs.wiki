@@ -1,137 +1,33 @@
-# **Welcome to the 1507 Robotics Laboratory**
+# 🧪 1507Labs
 
-> **2026 (archived).** The pages in this wiki describe the 2026 (RoboRIO) experiments, which are archived at tag [`labs-2026-final`](https://github.com/Team1507/1507Labs/tree/labs-2026-final) (branch `archive/2026-experiments`). They use 2026 APIs. 1507Labs `main` is now an exact copy of [1507Base](https://github.com/Team1507/1507Base) (WPILib 2027, SystemCore), and each experiment is redone on its own `exp/<name>` branch: see the [README](https://github.com/Team1507/1507Labs#how-this-repo-works). For how the 2027 base works, see the [1507Base wiki](https://github.com/Team1507/1507Base/wiki).
+**1507Labs** is Team 1507's experiment repo. We use it to try new robot systems on a copy of [1507Base](https://github.com/Team1507/1507Base) before anything goes into the real robot code.
 
-A research‑driven workspace for exploring advanced robotics concepts, experimental algorithms, and next‑generation development tools.  
-This wiki documents the ongoing work happening inside **1507Labs** — a place where ideas are tested, refined, and prepared for future integration into competition‑ready systems.
+## How it works
 
-The Laboratory hosts a collection of engineering‑grade prototypes and utilities, including **path planning**, **regression modeling**, **autonomous navigation**, and **automated PID tuning**.  
-Everything here is designed to be **iterative**, **extensible**, and accessible for students and mentors who want to push the boundaries of what our robots can do.
+- **`main` is an exact copy of 1507Base** (WPILib 2027, SystemCore, Commands v3). Nobody experiments on `main`.
+- **Each experiment is its own branch,** `exp/<name>`, made from `main`.
+- **Each experiment has one wiki page,** `Experiment-<Name>`, listed below. The wiki has no branches, so this page is how experiments stay organized.
+- **A proven experiment is promoted to 1507Base.** An abandoned one is tagged and archived.
 
-Use this wiki to explore active experiments, understand the engineering behind each module, and contribute to the evolution of our robotics ecosystem.
+The full rules are on [[Rules|Rules]]. To learn how the base code works (swerve, autos, logging), see the [1507Base wiki](https://github.com/Team1507/1507Base/wiki).
 
----
+## Active experiments
 
-# **📘 Overview**
-1507Labs includes a few major research areas:
+| Experiment | Branch | Status | Goal |
+|---|---|---|---|
+| [[Policy Driver|Experiment-Policy-Driver]] | `exp/policy-driver` | Starting | Drive autos with the trained policy from [Swerve-Policy-Playground](https://github.com/Team1507/Swerve-Policy-Playground), run in Java on SystemCore: `new AutoSequence(Driver.POLICY)` |
 
-- **Shooter PID Tuner** — Automated telemetry‑driven PID tuning with full report generation  
-- **RRT Path Generator** — Rapidly‑Exploring Random Tree path planning for autonomous navigation  
-- **QuestNav** — A navigation and decision‑making framework for complex autonomous routines  
-- **Regression Model Tools** — Utilities for generating, training, and applying regression‑based control models  
-- **General Robotics Utilities** — Math helpers, logging tools, simulation aids, and more  
+## Ideas for later
 
-Each module includes documentation, engineering notes, and ongoing development insights.
+| Idea | Notes |
+|---|---|
+| Auto path tester | Run every auto in the simulator and fail on a collision, leaving the field, and similar problems |
+| Better simulation | CTRE motor simulation plus a simulated battery (current draw, voltage sag) |
 
----
+## Finished experiments
 
-# **📂 Documentation Index**
+None yet in 2027.
 
-## **Shooter PID Tuner**
-Automated, multi‑phase PID tuning for shooter subsystems.
+## Archive
 
-- **What the PID Tuner Does**  
-- **Quick Start Guide**  
-- **Full Technical Report**  
-- **How to Interpret the Tuning Report**  
-- **Integration Guide for ShooterSubsystem**  
-- **Troubleshooting & Best Practices**  
-
----
-
-## **RRT Path Generator**
-A flexible implementation of Rapidly‑Exploring Random Trees for autonomous path planning.
-
-- **Introduction to RRT**  
-- **How to Generate Paths**  
-- **Path Visualization**  
-- **Integrating RRT into Autonomous Commands**  
-- **Advanced Options & Customization**  
-
----
-
-## **QuestNav**
-A navigation and decision‑making system for autonomous routines.
-
-- **What Is QuestNav**  
-- **Architecture Overview**  
-- **Creating Navigation Nodes**  
-- **Integrating with RobotContainer**  
-- **Example Autonomous Routines**  
-
----
-
-## **PhotonVision**
-AprilTag‑based vision processing and field‑relative localization.
-
-- **Overview — PhotonVision**  
-- **Quick Start Guide**  
-- **Pose Estimation & Field Localization**  
-- **Integrating with VisionSystem**  
-- **Debugging & Tuning**  
-
----
-
-## **Regression Model Tools**
-Tools for building and applying regression‑based control models.
-
-- **Data Collection Workflow**  
-- **Training a Regression Model**  
-- **Using Regression Models in Robot Code**  
-- **Example Use Cases**  
-- **Tips for Improving Accuracy**  
-
----
-
-## **General Utilities**
-Shared tools and helper classes used across the repository.
-
-- **Math Utilities**  
-- **Logging Tools**  
-- **Simulation Helpers**  
-- **File I/O Utilities**  
-- **Mentor Notes & Design Philosophy**  
-
-**Mechanics**
-- **Gear Ratio**  
-- **Flywheel Model**  
-
----
-
-# **🧭 How to Use This Repository**
-1507Labs is designed for:
-
-- **Mentors building reusable tools**  
-- **Students learning advanced robotics concepts**  
-- **Programmers exploring new architectures**  
-- **Teams seeking long‑term maintainability**  
-
-Each module includes:
-
-- **Setup instructions**  
-- **Code examples**  
-- **Engineering rationale**  
-- **Best practices**  
-- **Troubleshooting guides**  
-
----
-
-# **🛠 Contributing**
-Contributions are welcome from mentors, students, and collaborators.
-
-Before submitting changes:
-
-- **Review the documentation for the relevant module**  
-- **Follow the repository’s coding style**  
-- **Include comments and examples**  
-- **Update the Wiki when needed**  
-
----
-
-# **🚀 Start Exploring**
-Use the sidebar to navigate through active research areas.  
-If you’re new, begin with:
-
-**➡️ [[Shooter PID Tuner — Quick Start Guide|Shooter-PID-Tuner]]**
-
-It’s the most complete example of the documentation style used throughout the Laboratory.
+The 2026 (RoboRIO) experiments are on [[Archive (2026)|Archive-2026]]: Shooter PID Tuner, RRT, QuestNav, PhotonVision, Regression tools, Nodes, the first AutoSequence, Policy Assist. They use 2026 APIs. Read them for ideas, not for code.
