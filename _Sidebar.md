@@ -3,6 +3,8 @@
 
 ## **🏠 [[Home|Home]]**
 
+*Pages below are the archived 2026 experiments (tag `labs-2026-final`). 2027: see the [1507Base wiki](https://github.com/Team1507/1507Base/wiki).*
+
 ---
 
 ## **🎯 Shooter PID Tuner**

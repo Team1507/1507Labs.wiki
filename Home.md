@@ -1,4 +1,7 @@
 # **Welcome to the 1507 Robotics Laboratory**
+
+> **2026 (archived).** The pages in this wiki describe the 2026 (RoboRIO) experiments, which are archived at tag [`labs-2026-final`](https://github.com/Team1507/1507Labs/tree/labs-2026-final) (branch `archive/2026-experiments`). They use 2026 APIs. 1507Labs `main` is now an exact copy of [1507Base](https://github.com/Team1507/1507Base) (WPILib 2027, SystemCore), and each experiment is redone on its own `exp/<name>` branch: see the [README](https://github.com/Team1507/1507Labs#how-this-repo-works). For how the 2027 base works, see the [1507Base wiki](https://github.com/Team1507/1507Base/wiki).
+
 A research‑driven workspace for exploring advanced robotics concepts, experimental algorithms, and next‑generation development tools.  
 This wiki documents the ongoing work happening inside **1507Labs** — a place where ideas are tested, refined, and prepared for future integration into competition‑ready systems.
 
