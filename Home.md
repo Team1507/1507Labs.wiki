@@ -15,7 +15,7 @@ The full rules are on [[Rules|Rules]]. To learn how the base code works (swerve,
 
 | Experiment | Branch | Status | Goal |
 |---|---|---|---|
-| [[Policy Driver|Experiment-Policy-Driver]] | `exp/policy-driver` | Starting | Drive autos with the trained policy from [Swerve-Policy-Playground](https://github.com/Team1507/Swerve-Policy-Playground), run in Java on SystemCore: `new AutoSequence(Driver.POLICY)` |
+| [[Policy Driver|Experiment-Policy-Driver]] | `exp/policy-driver` | Working in simulation | Drive autos with the trained policy from [Swerve-Policy-Playground](https://github.com/Team1507/Swerve-Policy-Playground), run in Java on SystemCore: `new AutoSequence(Driver.POLICY)` |
 
 ## Ideas for later
 
